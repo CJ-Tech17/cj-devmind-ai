@@ -1,8 +1,8 @@
 {
-  "name": "cj-developer-assistant",
+  "name": "cj-devmind-ai",
   "version": "0.1.0",
-  "description": "An AI-powered developer assistant with Sentry Agent Tracing.",
-  "main": "index.js",
+  "description": "CJ DevMind AI - Intelligent Developer Assistant with AI-powered code analysis and Sentry Agent Tracing.",
+  "main": "src/server.js",
   "scripts": {
     "test": "node --test",
     "start": "node --env-file-if-exists=.env --import ./src/instrument.js src/server.js"
@@ -10,6 +10,15 @@
   "keywords": [],
   "type": "module",
   "dependencies": {
-    "@sentry/node": "^11.25.0"
+    "@sentry/node": "^11.25.0",
+    "eslint": "^10.17.0",
+    "html-validate": "^11.29.0",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "globals": "^17.15.0"
   }
 }

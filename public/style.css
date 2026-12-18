@@ -4,6 +4,7 @@
   background: #0b100d;
   font-synthesis: none;
   color-scheme: dark;
+
   --surface: #121a15;
   --border: #26362c;
   --muted: #91a397;
@@ -24,13 +25,23 @@ body {
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
   min-height: 76px;
   padding: 0 7%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
-  background: rgba(11, 16, 13, 0.85);
+  background: rgb(11 16 13 / 90%);
+  backdrop-filter: blur(16px);
+
+  /* Safari compatibility. */
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 30px rgb(18 65 35 / 32%),
+              0 3px 10px rgb(0 0 0 / 25%);
 }
 
 .brand {
@@ -64,6 +75,8 @@ body {
 }
 
 .status-dot {
+  position: relative;
+  isolation: isolate;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -145,18 +158,18 @@ textarea {
   font: inherit;
 }
 
-select:focus,
-textarea:focus {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px #65d99a18;
-}
-
 textarea {
   min-height: 180px;
   resize: vertical;
   line-height: 1.7;
   font-family: monospace;
   font-size: 13px;
+}
+
+select:focus,
+textarea:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px #65d99a18;
 }
 
 button {
@@ -237,7 +250,7 @@ button:disabled {
 }
 
 .error-message {
-  color: #ff9999;
+  color: #f99;
 }
 
 footer {
@@ -253,7 +266,7 @@ footer span {
   color: var(--green);
 }
 
-@media (max-width: 600px) {
+@media (width <= 600px) {
   .topbar {
     min-height: 66px;
     padding: 0 5%;
@@ -286,10 +299,6 @@ footer span {
 }
 
 /* Live status pulse */
-.status-dot {
-  position: relative;
-  isolation: isolate;
-}
 
 .status-dot::after {
   content: "";
@@ -306,6 +315,7 @@ footer span {
     transform: scale(1);
     opacity: 0.7;
   }
+
   100% {
     transform: scale(3.2);
     opacity: 0;
@@ -315,5 +325,155 @@ footer span {
 @media (prefers-reduced-motion: reduce) {
   .status-dot::after {
     animation: none;
+  }
+}
+
+/* Code analysis results */
+.analysis-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.summary-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #0b120e;
+}
+
+.summary-label {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.summary-value {
+  display: block;
+  margin-top: 7px;
+  font-size: 25px;
+}
+
+.analysis-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.finding-card {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #0b120e;
+}
+
+.finding-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.finding-heading strong {
+  color: #edf5ef;
+  font-size: 13px;
+}
+
+.severity-badge {
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: var(--green-dark);
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.severity-error .severity-badge {
+  background: #451e24;
+  color: #f99;
+}
+
+.severity-warning .severity-badge {
+  background: #42351b;
+  color: #f2ca78;
+}
+
+.finding-message {
+  color: #bdcbbf;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.finding-rule {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.suggestions-list {
+  padding-left: 20px;
+  color: var(--green);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+@media (width <= 400px) {
+  .analysis-summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .summary-card {
+    padding: 12px;
+  }
+}
+
+/* Finding explanations */
+.finding-explanation {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--primary-color, #55e6a2);
+  border-radius: 6px;
+  background: rgb(85 230 162 / 7%);
+  color: var(--text-secondary, #c5d1cb);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+/* CJ DevMind AI explanation */
+.ai-explanation {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid rgb(85 230 162 / 28%);
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    rgb(85 230 162 / 9%),
+    rgb(11 18 14 / 96%) 65%
+  );
+  overflow-wrap: anywhere;
+}
+
+.ai-explanation h3 {
+  margin: 0 0 14px;
+  color: var(--green);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.ai-explanation p {
+  margin: 0;
+  color: #d0ddd4;
+  font-size: 13px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+}
+
+@media (width <= 480px) {
+  .ai-explanation {
+    padding: 16px;
+    border-radius: 12px;
   }
 }

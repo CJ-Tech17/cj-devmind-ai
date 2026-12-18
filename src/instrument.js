@@ -5,9 +5,10 @@ const sentryDsn = process.env.SENTRY_DSN;
 if (sentryDsn) {
   Sentry.init({
     dsn: sentryDsn,
-    environment: process.env.NODE_ENV || "development",
+    release: process.env.SENTRY_RELEASE || "cj-devmind-ai@0.1.0",
+    environment: process.env.SENTRY_ENVIRONMENT || process.env.NODE_ENV || "development",
     tracesSampleRate: 1.0,
-    debug: true
+    debug: process.env.SENTRY_DEBUG === "true"
   });
 
   console.log("Sentry instrumentation initialized.");

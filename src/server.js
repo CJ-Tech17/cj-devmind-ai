@@ -52,7 +52,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200);
     res.end(JSON.stringify({
       status: "ok",
-      application: "CJ Developer Assistant",
+      application: "CJ DevMind AI",
       version: "0.1.0",
       timestamp: new Date().toISOString()
     }));
@@ -115,5 +115,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`CJ Developer Assistant running on port ${PORT}`);
+  console.log(`CJ DevMind AI running on port ${PORT}`);
 });

@@ -4,24 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101713">
-  <title>CJ Developer Assistant</title>
+  <title>CJ DevMind AI — Intelligent Developer Assistant</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/">
       <span class="brand-icon">CJ</span>
-      <span>CJ Developer Assistant</span>
+      <span>CJ DevMind AI</span>
     </a>
     <span class="status"><span class="status-dot"></span> Live assistant</span>
   </header>
 
   <main class="container">
     <section class="intro">
-      <p class="eyebrow">YOUR DEVELOPMENT COMPANION</p>
+      <p class="eyebrow">INTELLIGENT DEVELOPER ASSISTANT</p>
       <h1>Build better.<br><span>Debug smarter.</span></h1>
       <p class="subtitle">
-        Analyse code and understand JavaScript errors with your developer assistant.
+        Analyse code, diagnose programming errors, and get intelligent explanations across multiple languages.
       </p>
     </section>
 
@@ -37,8 +37,29 @@
         <label for="action">Choose a tool</label>
         <select id="action">
           <option value="analyze_code">Code Analysis</option>
-          <option value="analyze_error">JavaScript Error Analysis</option>
+          <option value="analyze_error">Error Analysis</option>
         </select>
+
+        <div id="language-field">
+          <label for="programming-language">Programming Language</label>
+          <select id="programming-language">
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="java">Java</option>
+            <option value="c">C</option>
+            <option value="cpp">C++</option>
+            <option value="typescript">TypeScript</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="php" disabled>PHP — Coming soon</option>
+            <option value="go" disabled>Go — Coming soon</option>
+            <option value="rust" disabled>Rust — Coming soon</option>
+            <option value="csharp" disabled>C# — Coming soon</option>
+            <option value="ruby" disabled>Ruby — Coming soon</option>
+            <option value="kotlin" disabled>Kotlin — Coming soon</option>
+            <option value="swift" disabled>Swift — Coming soon</option>
+          </select>
+        </div>
 
         <label for="input-text" id="input-label">Paste your code</label>
         <textarea
@@ -72,7 +93,7 @@
   </main>
 
   <footer>
-    <p>CJ Developer Assistant <span>·</span> Built by Joshua Onofe (CJ-Tech17)</p>
+    <p>CJ DevMind AI <span>·</span> Built by Joshua Onofe (CJ-Tech17)</p>
     <p>Early development version · 0.1.0</p>
   </footer>
 
