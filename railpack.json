@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "provider": "node",
+  "packages": {
+    "ruff": "0.17.6",
+    "java": "21"
+  },
+  "buildAptPackages": [
+    "...",
+    "curl",
+    "unzip"
+  ],
+  "steps": {
+    "pmd": {
+      "commands": [
+        "mkdir -p /app/.tools",
+        "curl -fsSL https://github.com/pmd/pmd/releases/download/pmd_releases%2F7.30.0/pmd-dist-7.30.0-bin.zip -o /tmp/pmd.zip",
+        "echo '14fbf34dbcb51e895e27c33898cd6d7e9d028b1cc22ae23a5e8b100f7538446e  /tmp/pmd.zip' | sha256sum -c -",
+        "unzip -q /tmp/pmd.zip -d /app/.tools",
+        "rm /tmp/pmd.zip",
+        "test -x /app/.tools/pmd-bin-7.30.0/bin/pmd"
+      ],
+      "deployOutputs": [
+        ".tools/pmd-bin-7.30.0"
+      ]
+    }
+  },
+  "deploy": {
+    "paths": [
+      "/app/.tools/pmd-bin-7.30.0/bin"
+    ],
+    "variables": {
+      "PMD_PATH": "/app/.tools/pmd-bin-7.30.0/bin/pmd"
+    },
+    "aptPackages": [
+      "...",
+      "clang",
+      "openjdk-21-jre-headless"
+    ]
+  }
+}

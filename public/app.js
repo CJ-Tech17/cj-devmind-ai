@@ -1,5 +1,7 @@
 const form = document.querySelector("#assistant-form");
 const actionSelect = document.querySelector("#action");
+const languageSelect = document.querySelector("#programming-language");
+const languageField = document.querySelector("#language-field");
 const inputLabel = document.querySelector("#input-label");
 const inputText = document.querySelector("#input-text");
 const analyzeButton = document.querySelector("#analyze-button");
@@ -7,14 +9,17 @@ const resultBox = document.querySelector("#result-box");
 
 function updateInputField() {
   const isCodeAnalysis = actionSelect.value === "analyze_code";
+  languageField.hidden = false;
 
   inputLabel.textContent = isCodeAnalysis
     ? "Paste your code"
-    : "Paste your JavaScript error";
+    : "Paste your error message";
 
   inputText.placeholder = isCodeAnalysis
     ? "Paste your code here..."
-    : "Example: ReferenceError: username is not defined";
+    : languageSelect.value === "python"
+      ? "Example: NameError: name 'username' is not defined"
+      : "Example: ReferenceError: username is not defined";
 }
 
 function addText(parent, tag, text, className = "") {
@@ -39,23 +44,59 @@ function showMessage(message, isError = false) {
   );
 }
 
+function renderAIExplanation(ai) {
+  const section = document.createElement("section");
+  section.className = "ai-explanation";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "CJ DevMind AI";
+
+  const content = document.createElement("p");
+  content.style.whiteSpace = "pre-wrap";
+
+  if (ai?.success && ai.response) {
+    content.textContent = ai.response;
+  } else {
+    content.textContent =
+      ai?.error || "AI explanation is currently unavailable.";
+  }
+
+  section.append(heading, content);
+  resultBox.appendChild(section);
+}
+
 function renderCodeAnalysis(result) {
   const summary = result.summary;
 
   addText(resultBox, "h3", "Code Analysis Results");
 
-  const summaryList = document.createElement("ul");
-  summaryList.className = "result-summary";
+  const summaryGrid = document.createElement("div");
+  summaryGrid.className = "analysis-summary";
 
   [
-    `Total lines: ${summary.totalLines}`,
-    `Total characters: ${summary.totalCharacters}`,
-    `Findings: ${summary.findingsCount}`
-  ].forEach((item) => {
-    addText(summaryList, "li", item);
+    ["Total Findings", summary.findingsCount],
+    ["Errors", summary.errorCount ?? 0],
+    ["Warnings", summary.warningCount ?? 0],
+    ["Notes", summary.noteCount ?? 0],
+    ["Style", summary.styleCount ?? 0]
+  ].forEach(([label, value]) => {
+    const card = document.createElement("div");
+    card.className = "summary-card";
+
+    addText(card, "span", label, "summary-label");
+    addText(card, "strong", String(value), "summary-value");
+
+    summaryGrid.appendChild(card);
   });
 
-  resultBox.appendChild(summaryList);
+  resultBox.appendChild(summaryGrid);
+
+  addText(
+    resultBox,
+    "p",
+    `Analysed ${summary.totalLines} lines and ${summary.totalCharacters} characters.`,
+    "analysis-meta"
+  );
 
   addText(resultBox, "h4", "Findings");
 
@@ -64,19 +105,63 @@ function renderCodeAnalysis(result) {
     return;
   }
 
-  const findingsList = document.createElement("ul");
+  const findingsList = document.createElement("div");
   findingsList.className = "findings-list";
 
   result.findings.forEach((finding) => {
-    const item = document.createElement("li");
+    const item = document.createElement("article");
+    item.className = `result-item finding-card severity-${finding.type}`;
 
+    const heading = document.createElement("div");
+    heading.className = "finding-heading";
+
+    const location = finding.line
+      ? `Line ${finding.line}${finding.column ? `, Column ${finding.column}` : ""}`
+      : "Location unavailable";
+
+    addText(heading, "strong", location);
     addText(
-      item,
-      "strong",
-      `Line ${finding.line} · ${finding.type}`
+      heading,
+      "span",
+      finding.type.toUpperCase(),
+      "severity-badge"
     );
 
-    addText(item, "p", finding.message);
+    item.appendChild(heading);
+
+    addText(item, "p", finding.message, "finding-message");
+
+    if (finding.explanation) {
+      addText(
+        item,
+        "p",
+        finding.explanation,
+        "finding-explanation"
+      );
+    }
+
+    if (finding.ruleId) {
+      addText(
+        item,
+        "span",
+        `Rule: ${finding.ruleId}`,
+        "finding-rule"
+      );
+    }
+
+    if (finding.suggestions?.length) {
+      addText(item, "h5", "Suggested corrections");
+
+      const suggestionsList = document.createElement("ul");
+      suggestionsList.className = "suggestions-list";
+
+      finding.suggestions.forEach((suggestion) => {
+        addText(suggestionsList, "li", suggestion);
+      });
+
+      item.appendChild(suggestionsList);
+    }
+
     findingsList.appendChild(item);
   });
 
@@ -111,6 +196,7 @@ function renderErrorAnalysis(result) {
 }
 
 actionSelect.addEventListener("change", updateInputField);
+languageSelect.addEventListener("change", updateInputField);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -125,7 +211,8 @@ form.addEventListener("submit", async (event) => {
 
   const requestBody = {
     action,
-    [action === "analyze_code" ? "code" : "errorMessage"]: input
+    [action === "analyze_code" ? "code" : "errorMessage"]: input,
+    language: languageSelect.value
   };
 
   analyzeButton.disabled = true;
@@ -159,7 +246,9 @@ form.addEventListener("submit", async (event) => {
       renderErrorAnalysis(data.result);
     }
 
-  } catch (error) {
+    renderAIExplanation(data.ai);
+
+  } catch {
     showMessage(
       "Unable to connect to the assistant. Check that the server is running.",
       true
