@@ -21,7 +21,11 @@
         "test -x /app/.tools/pmd-bin-7.30.0/bin/pmd"
       ],
       "deployOutputs": [
-        ".tools/pmd-bin-7.30.0"
+        {
+          "include": [
+            ".tools/pmd-bin-7.30.0"
+          ]
+        }
       ]
     }
   },
